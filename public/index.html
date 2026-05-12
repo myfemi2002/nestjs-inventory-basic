@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory Test App</title>
+    <style>
+      :root {
+        --bg: #f4efe6;
+        --panel: rgba(255, 251, 245, 0.88);
+        --ink: #1e2a26;
+        --muted: #61706b;
+        --accent: #0f766e;
+        --accent-2: #c97732;
+        --line: rgba(30, 42, 38, 0.12);
+        --danger: #b42318;
+        --shadow: 0 24px 60px rgba(56, 42, 24, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(15, 118, 110, 0.14), transparent 28%),
+          radial-gradient(circle at top right, rgba(201, 119, 50, 0.12), transparent 24%),
+          linear-gradient(160deg, #f8f2ea 0%, #efe5d6 100%);
+        min-height: 100vh;
+      }
+
+      .shell {
+        width: min(1180px, calc(100% - 32px));
+        margin: 32px auto;
+      }
+
+      .hero {
+        padding: 32px;
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(255,248,240,0.88));
+        box-shadow: var(--shadow);
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 4rem);
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+      }
+
+      .hero p {
+        max-width: 760px;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+      }
+
+      .panel-inner {
+        padding: 22px;
+      }
+
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      label {
+        font-size: 0.86rem;
+        color: var(--muted);
+        display: grid;
+        gap: 6px;
+      }
+
+      input,
+      select,
+      textarea,
+      button {
+        font: inherit;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,0.88);
+      }
+
+      textarea {
+        min-height: 88px;
+        resize: vertical;
+      }
+
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 11px 16px;
+        background: var(--accent);
+        color: white;
+        cursor: pointer;
+        transition: transform 0.18s ease, opacity 0.18s ease;
+      }
+
+      button.secondary {
+        background: rgba(30, 42, 38, 0.08);
+        color: var(--ink);
+      }
+
+      button.accent-2 {
+        background: var(--accent-2);
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .section-title h2,
+      .section-title h3 {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(15, 118, 110, 0.1);
+        color: var(--accent);
+        font-size: 0.86rem;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .metric {
+        padding: 16px;
+        border-radius: 18px;
+        background: rgba(255,255,255,0.75);
+        border: 1px solid var(--line);
+      }
+
+      .metric small {
+        display: block;
+        color: var(--muted);
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 1.6rem;
+        margin-top: 4px;
+      }
+
+      .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 14px;
+      }
+
+      .product {
+        padding: 18px;
+        border-radius: 20px;
+        background: rgba(255,255,255,0.75);
+        border: 1px solid var(--line);
+      }
+
+      .product h4 {
+        margin: 0 0 8px;
+      }
+
+      .product p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
+      .product footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.9rem;
+      }
+
+      .mini {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .list-item {
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(255,255,255,0.65);
+        border: 1px solid var(--line);
+      }
+
+      .status {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(15, 118, 110, 0.08);
+        color: var(--accent);
+        min-height: 44px;
+      }
+
+      .status.error {
+        background: rgba(180, 35, 24, 0.1);
+        color: var(--danger);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media (max-width: 960px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .toolbar,
+        .cards {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          width: min(100% - 20px, 1180px);
+          margin: 18px auto;
+        }
+
+        .hero,
+        .panel-inner {
+          padding: 18px;
+        }
+
+        .toolbar,
+        .cards {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="hero">
+        <div class="badge">NestJS Inventory Test Dashboard</div>
+        <h1>Browse stock, test roles, and try the admin flow in one page.</h1>
+        <p>
+          This lightweight frontend talks directly to your NestJS API. Use the seeded
+          accounts to log in, request stock, create products, and inspect analytics.
+        </p>
+      </section>
+
+      <section class="grid">
+        <aside class="panel">
+          <div class="panel-inner stack">
+            <div class="section-title">
+              <h2>Access</h2>
+              <span id="roleBadge" class="badge">Guest</span>
+            </div>
+
+            <label>
+              Email
+              <input id="email" value="admin@example.com" />
+            </label>
+            <label>
+              Password
+              <input id="password" type="password" value="admin123" />
+            </label>
+
+            <div class="toolbar">
+              <button id="loginBtn">Login</button>
+              <button id="staffFillBtn" class="secondary" type="button">Staff Demo</button>
+              <button id="adminFillBtn" class="secondary" type="button">Admin Demo</button>
+              <button id="logoutBtn" class="accent-2" type="button">Logout</button>
+            </div>
+
+            <div class="mini">
+              Demo users: <strong>admin@example.com / admin123</strong> and
+              <strong>staff@example.com / staff123</strong>
+            </div>
+
+            <div class="section-title">
+              <h3>Search Inventory</h3>
+            </div>
+
+            <label>
+              Search
+              <input id="search" placeholder="scanner, INV-001, furniture..." />
+            </label>
+            <label>
+              Category
+              <input id="category" placeholder="Electronics" />
+            </label>
+            <label>
+              <select id="lowStock">
+                <option value="">All stock levels</option>
+                <option value="true">Low stock only</option>
+              </select>
+            </label>
+            <button id="filterBtn" type="button">Apply Filters</button>
+
+            <div class="section-title">
+              <h3>Stock Request</h3>
+            </div>
+
+            <label>
+              Product ID
+              <input id="requestProductId" type="number" value="1" />
+            </label>
+            <label>
+              Quantity
+              <input id="requestQty" type="number" value="5" />
+            </label>
+            <label>
+              Your Name
+              <input id="requestName" value="Warehouse Staff" />
+            </label>
+            <label>
+              Your Email
+              <input id="requestEmail" value="staff@example.com" />
+            </label>
+            <button id="requestBtn" type="button">Submit Request</button>
+
+            <div id="status" class="status">Ready.</div>
+          </div>
+        </aside>
+
+        <main class="stack">
+          <section class="panel">
+            <div class="panel-inner">
+              <div class="section-title">
+                <h2>Analytics Snapshot</h2>
+                <button id="refreshAnalyticsBtn" class="secondary" type="button">Refresh</button>
+              </div>
+              <div id="metrics" class="cards"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-inner">
+              <div class="section-title">
+                <h2>Products</h2>
+                <span id="productCount" class="mini"></span>
+              </div>
+              <div id="products" class="products"></div>
+            </div>
+          </section>
+
+          <section id="adminPanel" class="panel hidden">
+            <div class="panel-inner stack">
+              <div class="section-title">
+                <h2>Admin Quick Actions</h2>
+                <div class="toolbar">
+                  <button id="loadSuppliersBtn" class="secondary" type="button">Suppliers</button>
+                  <button id="loadRequestsBtn" class="secondary" type="button">Requests</button>
+                  <button id="csvBtn" class="secondary" type="button">CSV Export</button>
+                  <button id="pdfBtn" class="secondary" type="button">PDF Export</button>
+                </div>
+              </div>
+
+              <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="stack">
+                  <h3 style="margin:0;">Create Product</h3>
+                  <label>Name <input id="newName" value="Test Label Printer" /></label>
+                  <label>SKU <input id="newSku" value="INV-100" /></label>
+                  <label>Category <input id="newCategory" value="Electronics" /></label>
+                  <label>Description <textarea id="newDescription">Compact label printer for shelf tagging.</textarea></label>
+                  <label>Price <input id="newPrice" type="number" value="149.99" step="0.01" /></label>
+                  <label>Quantity <input id="newQuantity" type="number" value="12" /></label>
+                  <label>Supplier ID <input id="newSupplierId" type="number" value="1" /></label>
+                  <button id="createProductBtn" type="button">Create Product</button>
+                </div>
+
+                <div class="stack">
+                  <h3 style="margin:0;">Admin Feed</h3>
+                  <div id="adminFeed" class="list"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </section>
+    </div>
+
+    <script>
+      const state = {
+        token: "",
+        user: null,
+      };
+
+      const els = {
+        email: document.getElementById("email"),
+        password: document.getElementById("password"),
+        roleBadge: document.getElementById("roleBadge"),
+        status: document.getElementById("status"),
+        products: document.getElementById("products"),
+        productCount: document.getElementById("productCount"),
+        metrics: document.getElementById("metrics"),
+        adminPanel: document.getElementById("adminPanel"),
+        adminFeed: document.getElementById("adminFeed"),
+      };
+
+      function setStatus(message, isError = false) {
+        els.status.textContent = message;
+        els.status.className = isError ? "status error" : "status";
+      }
+
+      function setRoleBadge() {
+        const label = state.user ? `${state.user.role.toUpperCase()} · ${state.user.name}` : "Guest";
+        els.roleBadge.textContent = label;
+        els.adminPanel.classList.toggle("hidden", state.user?.role !== "admin");
+      }
+
+      async function api(path, options = {}) {
+        const headers = {
+          "Content-Type": "application/json",
+          ...(options.headers || {}),
+        };
+
+        if (state.token) {
+          headers.Authorization = `Bearer ${state.token}`;
+        }
+
+        const response = await fetch(path, { ...options, headers });
+        if (!response.ok) {
+          const text = await response.text();
+          throw new Error(text || `Request failed with ${response.status}`);
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          return response.json();
+        }
+        return response.blob();
+      }
+
+      function renderProducts(products) {
+        els.productCount.textContent = `${products.length} item(s)`;
+        els.products.innerHTML = products
+          .map(
+            (product) => `
+              <article class="product">
+                <div class="badge">${product.category}</div>
+                <h4>${product.name}</h4>
+                <p>${product.description}</p>
+                <div class="mini">SKU: ${product.sku}</div>
+                <div class="mini">Supplier: ${product.supplier.name}</div>
+                <footer>
+                  <strong>$${Number(product.price).toFixed(2)}</strong>
+                  <span class="badge">${product.quantity} left</span>
+                </footer>
+              </article>
+            `,
+          )
+          .join("");
+      }
+
+      function renderMetrics(summary) {
+        const items = [
+          ["Products", summary.totalProducts],
+          ["Suppliers", summary.totalSuppliers],
+          ["Requests", summary.totalStockRequests],
+          ["Units Sold", summary.totalSales],
+          ["Revenue", `$${Number(summary.totalRevenue).toFixed(2)}`],
+          ["Low Stock", summary.lowStockProducts.length],
+        ];
+
+        els.metrics.innerHTML = items
+          .map(
+            ([label, value]) => `
+              <div class="metric">
+                <small>${label}</small>
+                <strong>${value}</strong>
+              </div>
+            `,
+          )
+          .join("");
+      }
+
+      function renderAdminFeed(items, title) {
+        if (!items.length) {
+          els.adminFeed.innerHTML = `<div class="list-item">${title}: nothing to show yet.</div>`;
+          return;
+        }
+
+        els.adminFeed.innerHTML = items
+          .map((item) => `<div class="list-item">${item}</div>`)
+          .join("");
+      }
+
+      async function loadProducts() {
+        const params = new URLSearchParams();
+        const search = document.getElementById("search").value.trim();
+        const category = document.getElementById("category").value.trim();
+        const lowStock = document.getElementById("lowStock").value;
+
+        if (search) params.set("search", search);
+        if (category) params.set("category", category);
+        if (lowStock) params.set("lowStock", lowStock);
+
+        const products = await api(`/products${params.toString() ? `?${params.toString()}` : ""}`, {
+          method: "GET",
+          headers: {},
+        });
+        renderProducts(products);
+      }
+
+      async function loadAnalytics() {
+        try {
+          const summary = await api("/admin/analytics/summary", { method: "GET", headers: {} });
+          renderMetrics(summary);
+        } catch (_error) {
+          els.metrics.innerHTML = `
+            <div class="metric">
+              <small>Analytics</small>
+              <strong>Login as admin</strong>
+            </div>
+          `;
+        }
+      }
+
+      async function login() {
+        try {
+          const data = await api("/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+              email: els.email.value.trim(),
+              password: els.password.value,
+            }),
+          });
+          state.token = data.accessToken;
+          state.user = data.user;
+          setRoleBadge();
+          setStatus(`Logged in as ${data.user.role}.`);
+          await Promise.all([loadProducts(), loadAnalytics()]);
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      }
+
+      async function submitStockRequest() {
+        try {
+          await api("/stock-requests", {
+            method: "POST",
+            body: JSON.stringify({
+              productId: Number(document.getElementById("requestProductId").value),
+              quantity: Number(document.getElementById("requestQty").value),
+              requesterName: document.getElementById("requestName").value.trim(),
+              requesterEmail: document.getElementById("requestEmail").value.trim(),
+            }),
+          });
+          setStatus("Stock request submitted.");
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      }
+
+      async function createProduct() {
+        try {
+          const product = await api("/admin/products", {
+            method: "POST",
+            body: JSON.stringify({
+              name: document.getElementById("newName").value.trim(),
+              sku: document.getElementById("newSku").value.trim(),
+              category: document.getElementById("newCategory").value.trim(),
+              description: document.getElementById("newDescription").value.trim(),
+              price: Number(document.getElementById("newPrice").value),
+              quantity: Number(document.getElementById("newQuantity").value),
+              supplierId: Number(document.getElementById("newSupplierId").value),
+            }),
+          });
+          setStatus(`Created product ${product.name}.`);
+          await Promise.all([loadProducts(), loadAnalytics()]);
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      }
+
+      async function loadSuppliers() {
+        try {
+          const suppliers = await api("/admin/suppliers", { method: "GET", headers: {} });
+          renderAdminFeed(
+            suppliers.map((supplier) => `${supplier.id}. ${supplier.name} · ${supplier.contactEmail}`),
+            "Suppliers",
+          );
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      }
+
+      async function loadRequests() {
+        try {
+          const requests = await api("/admin/stock-requests", { method: "GET", headers: {} });
+          renderAdminFeed(
+            requests.map((request) => `${request.requesterName} requested ${request.quantity} of ${request.product.name} (${request.status})`),
+            "Requests",
+          );
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      }
+
+      async function downloadFile(path, filename) {
+        try {
+          const blob = await api(path, { method: "GET", headers: {} });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+          link.click();
+          URL.revokeObjectURL(url);
+          setStatus(`Downloaded ${filename}.`);
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      }
+
+      document.getElementById("loginBtn").addEventListener("click", login);
+      document.getElementById("filterBtn").addEventListener("click", () => {
+        loadProducts().catch((error) => setStatus(error.message, true));
+      });
+      document.getElementById("requestBtn").addEventListener("click", submitStockRequest);
+      document.getElementById("refreshAnalyticsBtn").addEventListener("click", loadAnalytics);
+      document.getElementById("createProductBtn").addEventListener("click", createProduct);
+      document.getElementById("loadSuppliersBtn").addEventListener("click", loadSuppliers);
+      document.getElementById("loadRequestsBtn").addEventListener("click", loadRequests);
+      document.getElementById("csvBtn").addEventListener("click", () => downloadFile("/admin/exports/products.csv", "products.csv"));
+      document.getElementById("pdfBtn").addEventListener("click", () => downloadFile("/admin/exports/analytics.pdf", "inventory-analytics.pdf"));
+
+      document.getElementById("staffFillBtn").addEventListener("click", () => {
+        els.email.value = "staff@example.com";
+        els.password.value = "staff123";
+      });
+
+      document.getElementById("adminFillBtn").addEventListener("click", () => {
+        els.email.value = "admin@example.com";
+        els.password.value = "admin123";
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        state.token = "";
+        state.user = null;
+        setRoleBadge();
+        setStatus("Logged out.");
+        loadAnalytics();
+      });
+
+      setRoleBadge();
+      loadProducts().catch((error) => setStatus(error.message, true));
+      loadAnalytics();
+    </script>
+  </body>
+</html>
